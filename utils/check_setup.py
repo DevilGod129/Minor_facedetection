@@ -31,6 +31,23 @@ if os.path.exists(model_path):
 else:
     print("! BlazeFace model missing:", model_path)
 
+# Check medication database
+medication_db_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'patient_medications.json')
+if os.path.exists(medication_db_path):
+    print("✓ Medication database found:", medication_db_path)
+    try:
+        import json
+        with open(medication_db_path, 'r', encoding='utf-8') as f:
+            med_data = json.load(f)
+            med_data.pop("_template", None)  # Remove template
+            patient_count = len(med_data)
+            print(f"  → {patient_count} patient medication(s) registered")
+    except Exception as e:
+        print(f"  ⚠️ Warning: Could not read medication database: {e}")
+else:
+    print("⚠️ Medication database not found:", medication_db_path)
+    print("   Run 'python utils/add_medication.py' to create it")
+
 if errors:
     print("\nModule check failed:")
     for err in errors:
