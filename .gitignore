@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual Environment
+face_env/
+venv/
+env/
+ENV/
+
+# Face Recognition Data (PRIVATE - DO NOT COMMIT)
+encodings/face_encodings.pkl
+encodings/face_encodings_backup_*.pkl
+
+# Logs (contains personal data)
+logs/
+*.log
+
+# Models (too large for git - download separately)
+models/*.tflite
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backup files
+*.bak
+*.tmp
+
+# Local documentation (keep personal version)
+README_forme.md
