@@ -3,3 +3,4 @@ mediapipe==0.10.31
 numpy==2.0.2
 pillow>=10.0.0
 flask>=3.0.0
+scikit-image>=0.21.0

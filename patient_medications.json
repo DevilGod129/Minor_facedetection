@@ -2,20 +2,12 @@
   "Prasun Paudel": {
     "medications": [
       {
-        "pill_name": "cetaphil",
-        "dosage": "1 tablet",
-        "times": [
-          "2:04",
-          "8:00"
-        ],
-        "instructions": "drop"
-      },
-      {
         "pill_name": "paracetamol",
         "dosage": "1 tablet",
         "times": [
-          "2:16"
-        ]
+          "08:00"
+        ],
+        "instructions": "take with water"
       }
     ]
   }

@@ -25,6 +25,11 @@ class MedicationService:
         self.source = source
         self.config = config or {}
         
+        # In-memory cache for medications
+        self._cache = {}
+        self._cache_timestamp = None
+        self._file_modified_time = None
+        
         if source == "local":
             self._init_local_source()
         elif source == "api":
@@ -51,6 +56,9 @@ class MedicationService:
     def _load_local_database(self):
         """Load medication data from local JSON file."""
         try:
+            # Check file modification time
+            current_mtime = os.path.getmtime(self.db_path)
+            
             with open(self.db_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
                 # Remove template entry if exists
@@ -70,12 +78,24 @@ class MedicationService:
                         }
                 
                 self.medications = data
+                
+                # Update cache with all patient medications
+                self._cache.clear()
+                for patient_name, patient_data in data.items():
+                    self._cache[patient_name] = patient_data.get('medications')
+                
+                # Update timestamps
+                self._cache_timestamp = datetime.now()
+                self._file_modified_time = current_mtime
+                
         except json.JSONDecodeError as e:
             print(f"❌ Error loading medication database: {e}")
             self.medications = {}
+            self._cache.clear()
         except Exception as e:
             print(f"❌ Unexpected error loading medication database: {e}")
             self.medications = {}
+            self._cache.clear()
     
     def _init_api_source(self):
         """Initialize API source (placeholder for future implementation)."""
@@ -84,6 +104,18 @@ class MedicationService:
         print(f"🌐 API mode enabled: {self.api_url}")
         # TODO: Implement API client
         raise NotImplementedError("API source not yet implemented. Use source='local' for now.")
+    
+    def _should_reload_cache(self) -> bool:
+        """Check if cache should be invalidated based on file modification time."""
+        if not self.db_path.exists():
+            return False
+        
+        try:
+            current_mtime = os.path.getmtime(self.db_path)
+            # Reload if file was modified since last load
+            return self._file_modified_time is None or current_mtime > self._file_modified_time
+        except OSError:
+            return False
     
     def get_medications(self, patient_name: str) -> Optional[List[Dict[str, Any]]]:
         """
@@ -170,15 +202,13 @@ class MedicationService:
         return closest_med
     
     def _get_medications_local(self, patient_name: str) -> Optional[List[Dict[str, Any]]]:
-        """Get medications from local JSON database."""
-        # Reload database to get latest data
-        if self.db_path.exists():
+        """Get medications from local JSON database with caching."""
+        # Check if cache needs to be reloaded
+        if self._should_reload_cache():
             self._load_local_database()
         
-        patient_data = self.medications.get(patient_name)
-        if patient_data:
-            return patient_data.get('medications')
-        return None
+        # Return from cache (fast)
+        return self._cache.get(patient_name)
     
     def _get_medications_api(self, patient_name: str) -> Optional[List[Dict[str, Any]]]:
         """Get medications from API (placeholder for future implementation)."""
@@ -186,9 +216,11 @@ class MedicationService:
         raise NotImplementedError("API source not yet implemented")
     
     def reload(self):
-        """Reload medication database (useful for local source)."""
+        """Reload medication database and clear cache (useful for local source)."""
         if self.source == "local" and self.db_path.exists():
+            self._cache.clear()
             self._load_local_database()
+            print("✅ Medication database reloaded and cache refreshed")
     
     def format_medication_info(self, medication: Dict[str, Any]) -> str:
         """

@@ -6,12 +6,12 @@ A comprehensive face recognition system with integrated medication management fo
 
 ### 🎯 Core Face Recognition
 
-- ✅ **Real-time Face Detection** - MediaPipe BlazeFace model
-- ✅ **Face Registration** - Auto-captures 100 samples for accuracy
-- ✅ **Face Recognition** - Dual matching algorithms (histogram + structural similarity)
-- ✅ **Multi-person Support** - Register unlimited patients
-- ✅ **Quality Checks** - Face size validation during registration
-- ✅ **High Accuracy** - 50% confidence threshold with color-coded feedback
+- ✅ **Configurable Profiles** - Pi 3B/4/Desktop profiles via config/pi_settings.json
+- ✅ **Optimized Face Registration** - Auto-captures ~35 high-quality samples with blur/lighting/size checks
+- ✅ **Face Recognition** - Multi-metric matcher (histogram + SSIM + optional landmarks)
+- ✅ **Frame Skipping & Low-Res** - Tunable frame-skip and 320x240 defaults for Pi
+- ✅ **Quality Checks** - During registration to keep only sharp, well-lit faces
+- ✅ **Confidence Threshold** - Config-driven with color-coded feedback
 
 ### 💊 Medication Management
 
@@ -24,7 +24,7 @@ A comprehensive face recognition system with integrated medication management fo
 
 ### 📊 Logging & Monitoring
 
-- ✅ **Smart Logging** - 60-second cooldown prevents spam
+- ✅ **Smart Logging** - Configured cooldown prevents spam
 - ✅ **Detailed Logs** - Timestamp, confidence, medication details
 - ✅ **Photo Capture** - Automatic snapshot on patient recognition
 - ✅ **Daily/Weekly Reports** - Comprehensive visit statistics
@@ -47,6 +47,8 @@ A comprehensive face recognition system with integrated medication management fo
 - ✅ **Cross-platform** - Works on Windows and Raspberry Pi
 - ✅ **PowerShell Scripts** - Easy launchers for all features
 - ✅ **API-Ready Architecture** - Future remote server integration
+- ✅ **Medication Caching** - In-memory cache with file change detection
+- ✅ **Optional Landmarks** - MediaPipe Face Mesh geometric matching (configurable)
 
 ## Quick Start
 
@@ -91,7 +93,7 @@ wget -O models/blaze_face_short_range.tflite "https://storage.googleapis.com/med
 python3 utils/check_setup.py
 ```
 
-### 5. Register Patients
+### 5. Register Patients (quality-gated, ~35 samples)
 
 ```bash
 # Windows
@@ -111,7 +113,7 @@ python3 register_face.py
 python3 utils/add_medication.py
 ```
 
-### 7. Start Recognition
+### 7. Start Recognition (frame-skip + multi-metric matching)
 
 ```bash
 # Windows
@@ -189,7 +191,7 @@ Checks:
 - Medication database exists
 - Registered face count
 
-### 2. Register New Patient
+### 2. Register New Patient (quality enforced)
 
 ```bash
 # Windows
@@ -203,7 +205,7 @@ Process:
 
 - Enter patient's name
 - Position face in frame
-- Auto-captures 100 samples (30 seconds)
+- Auto-captures up to the configured max (default 35) with blur/lighting/size validation
 - Press **'s'** to save or **'q'** to cancel
 
 ### 3. Add Patient Medications
@@ -232,7 +234,7 @@ Enter times: 08:00,14:00,20:00
 Enter instructions: Take with food
 ```
 
-### 4. Run Face Recognition
+### 4. Run Face Recognition (optimized)
 
 ```bash
 # Windows
@@ -244,12 +246,11 @@ python3 recognize_face.py
 
 Features:
 
-- Green box = recognized patient
-- Red box = unknown person
-- Confidence score displayed
-- Medications shown on video overlay
-- Auto-capture photo every 60 seconds
-- Console shows full medication details
+- Green box = recognized patient; red box = unknown
+- Multi-metric match: histogram + SSIM (+ optional landmarks if enabled)
+- Frame skipping and low-res camera defaults for Pi
+- Medications shown on video overlay; console prints full details
+- Cooldown-controlled logging and photo capture
 - Press **ESC** to exit
 
 Console Output Example:
@@ -341,56 +342,20 @@ Dashboard Features:
 python3 utils/list_faces.py
 ```
 
-## Configuration
+## Configuration (profiles)
 
-### Adjust Recognition Threshold
+Primary settings live in [config/pi_settings.json](config/pi_settings.json). Choose `active_profile` (raspberry_pi_3b/raspberry_pi_4/desktop) and adjust:
 
-Edit `recognize_face.py`, line ~175:
+- `camera`: width/height/fps/buffer_size
+- `performance`: frame_skip_rate, enable_gui
+- `registration`: max_samples (default 35), capture_interval, min_face_size, blur_threshold, brightness range
+- `matching`: confidence_threshold, histogram/ssim/landmark weights, histogram_bins, sample_subset_size
+- `logging`: recognition_cooldown, save_captures, performance_monitoring
 
-```python
-threshold = 0.5  # 0.0-1.0 (Lower = stricter, Higher = lenient)
-```
+Other common tweaks:
 
-### Change Logging Cooldown
-
-Edit `recognize_face.py`, line ~51:
-
-```python
-COOLDOWN_SECONDS = 60  # Seconds between log entries per patient
-```
-
-Options:
-
-- `20` - Log every 20 seconds (frequent)
-- `60` - Log every minute (default)
-- `300` - Log every 5 minutes (sparse)
-- `3600` - Log once per hour (minimal)
-
-### Modify Auto-capture Speed
-
-Edit `register_face.py`, line ~66:
-
-```python
-if time_since_last > 0.3:  # Seconds between face captures
-```
-
-### Medication Database Location
-
-Default: `face_system/patient_medications.json`
-
-To change, edit `utils/api_client.py`:
-
-```python
-self.db_path = Path("custom/path/medications.json")
-```
-
-### Web Dashboard Port
-
-Edit `web_dashboard.py`, line ~249:
-
-```python
-app.run(host='0.0.0.0', port=5000, debug=True)
-```
+- Dashboard port: edit `web_dashboard.py` (app.run port)
+- Medication DB path: update `utils/api_client.py` if you move patient_medications.json
 
 ## System Requirements
 
