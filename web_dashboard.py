@@ -14,19 +14,12 @@ import json
 # Add utils to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'utils'))
 from api_client import MedicationService
-from reports import MedicationReports
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your-secret-key-change-in-production'
 
 # Initialize services
 medication_service = MedicationService(source="local")
-reports_service = None
-
-try:
-    reports_service = MedicationReports()
-except FileNotFoundError:
-    print("⚠️ Logs directory not found. Reports will be unavailable until logs are created.")
 
 
 @app.route('/')
@@ -37,26 +30,61 @@ def index():
 
 @app.route('/api/stats/today')
 def stats_today():
-    """Get today's statistics."""
-    if not reports_service:
-        return jsonify({'error': 'Reports not available'}), 503
-    
+    """Get today's statistics from log files."""
     try:
-        report = reports_service.get_daily_report()
-        return jsonify(report)
+        log_file = Path('logs') / f"medication_log_{datetime.now().strftime('%Y%m%d')}.txt"
+        
+        if not log_file.exists():
+            return jsonify({'total_recognitions': 0, 'unique_patients': 0})
+        
+        # Simple parsing of log file
+        with open(log_file, 'r', encoding='utf-8') as f:
+            content = f.read()
+            recognitions = content.count('Patient:')
+            patients = set()
+            for line in content.split('\n'):
+                if line.startswith('Patient:'):
+                    patients.add(line.split(':')[1].strip())
+        
+        return jsonify({
+            'total_recognitions': recognitions,
+            'unique_patients': len(patients),
+            'patients': list(patients)
+        })
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
 
 @app.route('/api/stats/weekly')
 def stats_weekly():
-    """Get weekly statistics."""
-    if not reports_service:
-        return jsonify({'error': 'Reports not available'}), 503
-    
+    """Get weekly statistics from log files."""
     try:
-        report = reports_service.get_weekly_report()
-        return jsonify(report)
+        logs_dir = Path('logs')
+        if not logs_dir.exists():
+            return jsonify({'total_recognitions': 0, 'unique_patients': 0})
+        
+        # Get last 7 days of logs
+        recognitions = 0
+        patients = set()
+        
+        for i in range(7):
+            date = datetime.now() - timedelta(days=i)
+            log_file = logs_dir / f"medication_log_{date.strftime('%Y%m%d')}.txt"
+            
+            if log_file.exists():
+                with open(log_file, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                    recognitions += content.count('Patient:')
+                    for line in content.split('\n'):
+                        if line.startswith('Patient:'):
+                            patients.add(line.split(':')[1].strip())
+        
+        return jsonify({
+            'total_recognitions': recognitions,
+            'unique_patients': len(patients),
+            'patients': list(patients),
+            'days': 7
+        })
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -95,9 +123,6 @@ def get_patient_medications(patient_name):
 @app.route('/api/logs/recent')
 def recent_logs():
     """Get recent log entries."""
-    if not reports_service:
-        return jsonify({'entries': []})
-    
     try:
         # Get today's log entries
         log_file = Path('logs') / f"medication_log_{datetime.now().strftime('%Y%m%d')}.txt"
@@ -105,16 +130,30 @@ def recent_logs():
         if not log_file.exists():
             return jsonify({'entries': []})
         
-        entries = reports_service.parse_log_file(log_file)
+        # Simple log parsing
+        entries = []
+        with open(log_file, 'r', encoding='utf-8') as f:
+            content = f.read()
+            blocks = content.split('='*80)
+            
+            for block in blocks:
+                if 'Patient:' in block:
+                    entry = {}
+                    for line in block.split('\n'):
+                        if line.startswith('Timestamp:'):
+                            entry['timestamp'] = line.split(':', 1)[1].strip()
+                        elif line.startswith('Patient:'):
+                            entry['patient'] = line.split(':', 1)[1].strip()
+                        elif line.startswith('Confidence:'):
+                            entry['confidence'] = line.split(':', 1)[1].strip()
+                    if entry:
+                        entries.append(entry)
         
         # Get last 10 entries
-        recent = sorted(entries, key=lambda x: x['timestamp'], reverse=True)[:10]
+        entries = entries[-10:]
+        entries.reverse()
         
-        # Convert datetime to string
-        for entry in recent:
-            entry['timestamp'] = entry['timestamp'].strftime('%Y-%m-%d %H:%M:%S')
-        
-        return jsonify({'entries': recent})
+        return jsonify({'entries': entries})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

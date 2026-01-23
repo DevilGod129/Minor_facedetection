@@ -1,0 +1,17 @@
+# Minimal requirements for Raspberry Pi 3B
+# Use this to avoid TensorFlow and MediaPipe on resource-constrained devices
+# 
+# Install with: pip install -r requirements-pi3b-minimal.txt
+#
+# Total size: ~150MB vs ~600MB with full requirements.txt
+
+opencv-python==4.13.0.90
+numpy==2.0.2
+pillow>=10.0.0
+flask>=3.0.0
+scikit-image>=0.21.0
+psutil>=5.9.0
+
+# Optional (add later if needed):
+# tensorflow>=2.15.0        # For BlazeFace detection (500MB+)
+# mediapipe==0.10.31        # For landmark matching (100MB+)

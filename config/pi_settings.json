@@ -2,32 +2,34 @@
     "profiles": {
         "raspberry_pi_3b": {
             "camera": {
-                "width": 320,
-                "height": 240,
+                "width": 640,
+                "height": 480,
                 "fps": 15,
-                "buffer_size": 1
+                "buffer_size": 2
             },
             "performance": {
-                "frame_skip_rate": 3,
+                "frame_skip_rate": 2,
                 "enable_gui": true,
-                "use_grayscale_matching": true,
-                "max_concurrent_faces": 2
+                "use_grayscale_matching": false,
+                "max_concurrent_faces": 1
             },
             "registration": {
-                "max_samples": 60,
-                "capture_interval": 0.3,
-                "min_face_size": 100,
-                "blur_threshold": 100,
-                "brightness_min": 50,
-                "brightness_max": 200
+                "max_samples": 100,
+                "capture_interval": 0.2,
+                "min_face_size": 120,
+                "blur_threshold": 120,
+                "brightness_min": 60,
+                "brightness_max": 190
             },
             "matching": {
-                "confidence_threshold": 0.42,
+                "confidence_threshold": 0.30,
                 "histogram_weight": 0.30,
-                "ssim_weight": 0.45,
-                "landmark_weight": 0.25,
-                "histogram_bins": [6, 16, 16],
-                "use_landmarks": true,
+                "ssim_weight": 0.70,
+                "landmark_weight": 0.0,
+                "histogram_bins": [16, 16, 16],
+                "use_landmarks": false,
+                "use_face_alignment": true,
+                "enable_liveness": true,
                 "sample_subset_size": null
             },
             "logging": {

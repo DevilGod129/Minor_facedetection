@@ -8,7 +8,15 @@ from datetime import datetime
 
 # Import configuration
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'config'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'utils'))
 from config.config_loader import get_config
+
+# Import data augmentation
+try:
+    from utils.data_augmentation import FaceAugmenter
+    AUGMENTATION_AVAILABLE = True
+except ImportError:
+    AUGMENTATION_AVAILABLE = False
 
 try:
     # Load configuration
@@ -36,6 +44,22 @@ try:
     if not name:
         print("Error: Name cannot be empty!")
         sys.exit(1)
+    
+    # Ask about augmentation
+    use_augmentation = False
+    augmentation_count = 2
+    if AUGMENTATION_AVAILABLE:
+        aug_choice = input("Enable data augmentation (2x samples)? (y/n, default n): ").strip().lower()
+        if aug_choice == 'y':
+            use_augmentation = True
+            print("✅ Data augmentation enabled (brightness, rotation, noise)")
+        else:
+            print("📸 Standard registration mode")
+    
+    # Ask about lighting session
+    lighting_session = input("Lighting condition (bright/normal/dim, default normal): ").strip().lower()
+    if lighting_session not in ['bright', 'normal', 'dim']:
+        lighting_session = 'normal'
 
     # Initialize camera with optimized settings
     cap = cv2.VideoCapture(0)
@@ -193,7 +217,42 @@ try:
     # Save encoding
     os.makedirs("encodings", exist_ok=True)
     
-    data = {"name": name, "faces": encodings}
+    # Apply augmentation if enabled
+    if use_augmentation and AUGMENTATION_AVAILABLE:
+        augmenter = FaceAugmenter(
+            enable_brightness=True,
+            enable_rotation=True,
+            enable_flip=False,
+            enable_noise=True
+        )
+        print(f"\n🔄 Applying data augmentation...")
+        original_count = len(encodings)
+        augmented_encodings = []
+        for i, face_data in enumerate(encodings):
+            # Extract face array from dict
+            if isinstance(face_data, dict):
+                face = face_data['face']
+            else:
+                face = face_data
+            
+            # Ensure it's a proper numpy array
+            if not isinstance(face, np.ndarray):
+                print(f"Warning: Sample {i+1} is not a numpy array, skipping augmentation")
+                augmented_encodings.append(face)
+                continue
+            
+            # Generate augmented versions
+            try:
+                augmented = augmenter.augment(face, num_variations=augmentation_count)
+                augmented_encodings.extend(augmented)
+            except Exception as e:
+                print(f"Warning: Could not augment sample {i+1}: {e}")
+                augmented_encodings.append(face)  # Keep original
+        encodings = augmented_encodings
+        print(f"✅ Augmented: {original_count} → {len(encodings)} samples")
+    
+    data = {"name": name, "faces": encodings, "lighting": lighting_session, 
+            "registered_at": datetime.now().isoformat(), "augmented": use_augmentation}
     
     # Check if person already exists
     encodings_file = "encodings/face_encodings.pkl"
@@ -238,6 +297,8 @@ try:
         # Log success
         with open(log_file, "a") as log:
             log.write(f"Completed: {datetime.now()}\n")
+            log.write(f"Lighting session: {lighting_session}\n")
+            log.write(f"Augmentation: {'Yes' if use_augmentation else 'No'}\n")
             log.write(f"Total samples: {len(encodings)}\n")
             log.write(f"Rejected samples: {sum(rejected_samples.values())}\n")
             log.write(f"  - Blur: {rejected_samples['blur']}\n")
