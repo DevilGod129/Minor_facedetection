@@ -275,11 +275,6 @@ try:
                 # Histogram equalization for lighting normalization
                 face_roi_gray = cv2.equalizeHist(face_roi_gray)
                 
-                # Initialize matching variables for this face
-                best_similarity = 0.0
-                best_match = "Unknown"
-                best_person_idx = -1
-                
                 for idx, known_face_list in enumerate(known_faces):
                     scores = []
                     
