@@ -18,6 +18,12 @@ ENV/
 encodings/face_encodings.pkl
 encodings/face_encodings_backup_*.pkl
 
+# Captured Photos (PRIVATE - DO NOT COMMIT)
+captures/
+*.jpg
+*.jpeg
+*.png
+
 # Logs (contains personal data)
 logs/
 *.log

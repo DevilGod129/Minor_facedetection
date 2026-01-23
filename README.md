@@ -1,680 +1,309 @@
-# Face Recognition Medication Tracking System
+# 🏥 Face Recognition Medication System
 
-A comprehensive face recognition system with integrated medication management for healthcare facilities, featuring real-time patient identification, multi-medication tracking, automated logging, photo capture, and web-based monitoring dashboard.
+A real-time face recognition system designed for Raspberry Pi that identifies patients and displays their medication schedules. Optimized for low-resource environments with efficient face matching algorithms.
 
-## Features
+## ✨ Features
 
-### 🎯 Core Face Recognition
+- **Real-time Face Recognition**: Identify patients using webcam with Haar Cascade detection
+- **Medication Management**: Store and display patient medication schedules with dosage and timing
+- **Photo Logging**: Automatically capture photos when patients are recognized
+- **Performance Optimized**: Tuned for Raspberry Pi 3B with frame skipping and optimized algorithms
+- **Data Augmentation**: Improve recognition accuracy with brightness, rotation, and noise variations
+- **Web Dashboard**: Flask-based web interface for viewing logs and statistics
+- **Configurable Profiles**: Hardware-specific profiles (Raspberry Pi 3B, desktop, etc.)
 
-- ✅ **Real-time Face Detection** - MediaPipe BlazeFace model
-- ✅ **Face Registration** - Auto-captures 100 samples for accuracy
-- ✅ **Face Recognition** - Dual matching algorithms (histogram + structural similarity)
-- ✅ **Multi-person Support** - Register unlimited patients
-- ✅ **Quality Checks** - Face size validation during registration
-- ✅ **High Accuracy** - 50% confidence threshold with color-coded feedback
-
-### 💊 Medication Management
-
-- ✅ **Multi-Medication Support** - Unlimited medications per patient
-- ✅ **Medication Database** - Local JSON storage with easy management
-- ✅ **Scheduled Times** - Multiple dosage times per medication
-- ✅ **Visual Overlay** - Medications displayed on video feed
-- ✅ **Time-Based Selection** - Smart medication prioritization
-- ✅ **Instructions Support** - Optional notes for each medication
-
-### 📊 Logging & Monitoring
-
-- ✅ **Smart Logging** - 60-second cooldown prevents spam
-- ✅ **Detailed Logs** - Timestamp, confidence, medication details
-- ✅ **Photo Capture** - Automatic snapshot on patient recognition
-- ✅ **Daily/Weekly Reports** - Comprehensive visit statistics
-- ✅ **CSV Export** - Export reports for external analysis
-
-### 🌐 Web Dashboard
-
-- ✅ **Real-time Statistics** - Today's visits and patient counts
-- ✅ **System Status** - Monitor all system components
-- ✅ **Patient Medications** - View all registered medications
-- ✅ **Recent Activity** - Last 10 recognition events
-- ✅ **Weekly Trends** - 7-day visual chart
-- ✅ **Photo Gallery** - Recent captured patient photos
-- ✅ **Auto-refresh** - Updates every 30 seconds
-- ✅ **Responsive Design** - Works on phones, tablets, computers
-
-### 🔧 Utilities
-
-- ✅ **Setup Validation** - Verify all dependencies and databases
-- ✅ **Cross-platform** - Works on Windows and Raspberry Pi
-- ✅ **PowerShell Scripts** - Easy launchers for all features
-- ✅ **API-Ready Architecture** - Future remote server integration
-
-## Quick Start
-
-### 1. Clone Repository
-
-```bash
-git clone https://github.com/DevilGod129/Minor_facedetection.git
-cd Minor_facedetection/face_system
-```
-
-### 2. Setup Environment
-
-```bash
-# Windows (PowerShell)
-python -m venv face_env
-.\face_env\Scripts\Activate.ps1
-pip install -r requirements.txt
-
-# Linux/Raspberry Pi
-python3 -m venv face_env
-source face_env/bin/activate
-pip install -r requirements.txt
-```
-
-### 3. Download Model
-
-```bash
-# Windows
-Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite" -OutFile "models\blaze_face_short_range.tflite"
-
-# Linux/Pi
-wget -O models/blaze_face_short_range.tflite "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite"
-```
-
-### 4. Verify Setup
-
-```bash
-# Windows
-.\scripts\run-check.ps1
-
-# Linux/Pi
-python3 utils/check_setup.py
-```
-
-### 5. Register Patients
-
-```bash
-# Windows
-.\scripts\run-register.ps1
-
-# Linux/Pi
-python3 register_face.py
-```
-
-### 6. Add Medications
-
-```bash
-# Windows
-.\scripts\run-add-medication.ps1
-
-# Linux/Pi
-python3 utils/add_medication.py
-```
-
-### 7. Start Recognition
-
-```bash
-# Windows
-.\scripts\run-recognize.ps1
-
-# Linux/Pi
-python3 recognize_face.py
-```
-
-### 8. Launch Web Dashboard (Optional)
-
-```bash
-# Windows
-.\scripts\run-dashboard.ps1
-
-# Linux/Pi
-python3 web_dashboard.py
-```
-
-Access at: `http://localhost:5000` or `http://<device-ip>:5000`
-
-## Project Structure
-
-```
-face_system/
-├── detect_face.py              # Face detection demo
-├── register_face.py            # Patient face registration
-├── recognize_face.py           # Face recognition with medication tracking
-├── web_dashboard.py            # Web-based monitoring dashboard
-├── patient_medications.json    # Medication database (JSON)
-├── requirements.txt            # Python dependencies
-├── scripts/                    # PowerShell launcher scripts (Windows)
-│   ├── run-check.ps1
-│   ├── run-register.ps1
-│   ├── run-recognize.ps1
-│   ├── run-detect.ps1
-│   ├── run-list.ps1
-│   ├── run-add-medication.ps1
-│   ├── run-dashboard.ps1
-│   ├── run-reports-daily.ps1
-│   └── run-reports-weekly.ps1
-├── utils/                      # Utility modules
-│   ├── api_client.py          # Medication service (local/API)
-│   ├── add_medication.py      # Medication management CLI
-│   ├── reports.py             # Statistics & report generator
-│   ├── check_setup.py         # System validation
-│   └── list_faces.py          # List registered patients
-├── templates/                  # Web dashboard templates
-│   └── dashboard.html
-├── models/                     # AI models (download required)
-│   └── blaze_face_short_range.tflite
-├── encodings/                  # Face database (auto-created, gitignored)
-├── logs/                       # Event logs (auto-created, gitignored)
-│   └── medication_log_YYYYMMDD.txt
-└── captures/                   # Patient photos (auto-created, gitignored)
-    └── PatientName_YYYYMMDD_HHMMSS.jpg
-```
-
-## Usage
-
-### 1. System Validation
-
-```bash
-# Windows
-.\scripts\run-check.ps1
-
-# Linux/Pi
-python3 utils/check_setup.py
-```
-
-Checks:
-
-- Python packages installed
-- BlazeFace model present
-- Medication database exists
-- Registered face count
-
-### 2. Register New Patient
-
-```bash
-# Windows
-.\scripts\run-register.ps1
-
-# Linux/Pi
-python3 register_face.py
-```
-
-Process:
-
-- Enter patient's name
-- Position face in frame
-- Auto-captures 100 samples (30 seconds)
-- Press **'s'** to save or **'q'** to cancel
-
-### 3. Add Patient Medications
-
-```bash
-# Windows
-.\scripts\run-add-medication.ps1
-
-# Linux/Pi
-python3 utils/add_medication.py
-```
-
-Options:
-
-- **Add medication** - Enter pill name, dosage, times, instructions
-- **List medications** - View all patient medications
-- **Delete medication** - Remove specific medication or all for patient
-
-Example:
-
-```
-Enter patient name: John Doe
-Enter pill name: Aspirin
-Enter dosage: 500mg
-Enter times: 08:00,14:00,20:00
-Enter instructions: Take with food
-```
-
-### 4. Run Face Recognition
-
-```bash
-# Windows
-.\scripts\run-recognize.ps1
-
-# Linux/Pi
-python3 recognize_face.py
-```
-
-Features:
-
-- Green box = recognized patient
-- Red box = unknown person
-- Confidence score displayed
-- Medications shown on video overlay
-- Auto-capture photo every 60 seconds
-- Console shows full medication details
-- Press **ESC** to exit
-
-Console Output Example:
-
-```
-✅ Patient recognized: John Doe (Confidence: 78%)
-   📸 Photo saved: John_Doe_20260123_143045.jpg
-   💊 Medication 1: Aspirin - 500mg
-      ⏰ Times: 08:00, 14:00, 20:00
-      📋 Instructions: Take with food
-```
-
-### 5. View Reports
-
-**Daily Report:**
-
-```bash
-# Windows
-.\scripts\run-reports-daily.ps1
-
-# Linux/Pi
-python3 utils/reports.py --daily
-```
-
-Shows:
-
-- Total recognitions
-- Unique patients
-- First/last visit times per patient
-- Average confidence scores
-- Medications for each patient
-
-**Weekly Report:**
-
-```bash
-# Windows
-.\scripts\run-reports-weekly.ps1
-
-# Linux/Pi
-python3 utils/reports.py --weekly
-```
-
-Shows:
-
-- 7-day trend chart
-- Total recognitions per day
-- Patient activity summary
-- Days active per patient
-
-**Export to CSV:**
-
-```bash
-python3 utils/reports.py --export report_20260123.csv
-```
-
-### 6. Web Dashboard
-
-```bash
-# Windows
-.\scripts\run-dashboard.ps1
-
-# Linux/Pi
-python3 web_dashboard.py
-```
-
-Access Dashboard:
-
-- Local: `http://localhost:5000`
-- Network: `http://<device-ip>:5000`
-- From phone/tablet on same WiFi
-
-Dashboard Features:
-
-- 📊 **Today's Statistics** - Real-time visit counts
-- ⚙️ **System Status** - Database and service health
-- 💊 **Patient Medications** - Complete medication list
-- 🕐 **Recent Activity** - Last 10 recognition events
-- 📈 **Weekly Chart** - 7-day visual trend
-- 📸 **Photo Gallery** - Recently captured patient photos
-- Auto-refreshes every 30 seconds
-
-### 7. List Registered Patients
-
-```bash
-# Windows
-.\scripts\run-list.ps1
-
-# Linux/Pi
-python3 utils/list_faces.py
-```
-
-## Configuration
-
-### Adjust Recognition Threshold
-
-Edit `recognize_face.py`, line ~175:
-
-```python
-threshold = 0.5  # 0.0-1.0 (Lower = stricter, Higher = lenient)
-```
-
-### Change Logging Cooldown
-
-Edit `recognize_face.py`, line ~51:
-
-```python
-COOLDOWN_SECONDS = 60  # Seconds between log entries per patient
-```
-
-Options:
-
-- `20` - Log every 20 seconds (frequent)
-- `60` - Log every minute (default)
-- `300` - Log every 5 minutes (sparse)
-- `3600` - Log once per hour (minimal)
-
-### Modify Auto-capture Speed
-
-Edit `register_face.py`, line ~66:
-
-```python
-if time_since_last > 0.3:  # Seconds between face captures
-```
-
-### Medication Database Location
-
-Default: `face_system/patient_medications.json`
-
-To change, edit `utils/api_client.py`:
-
-```python
-self.db_path = Path("custom/path/medications.json")
-```
-
-### Web Dashboard Port
-
-Edit `web_dashboard.py`, line ~249:
-
-```python
-app.run(host='0.0.0.0', port=5000, debug=True)
-```
-
-## System Requirements
+## 📋 Requirements
 
 ### Hardware
 
-- **Camera**: Webcam or Raspberry Pi Camera Module
-- **RAM**: 2GB+ recommended (1GB minimum)
-- **Storage**: 500MB+ for system, logs grow over time
-- **Network**: Optional, for web dashboard access
+- **Raspberry Pi 3B** (or compatible device)
+- **Webcam** (USB or Pi Camera)
+- Minimum 1GB RAM recommended
 
 ### Software
 
-- **Python**: 3.9 or higher
-- **Operating System**:
-  - Windows 10/11
-  - Raspberry Pi OS (Bullseye or later)
-  - Linux (Ubuntu 20.04+)
+- Python 3.7+
+- OpenCV 4.x
+- NumPy
+- Flask (for web dashboard)
+- scikit-image (for SSIM matching)
 
-## Dependencies
+## 🚀 Quick Start
 
-```txt
-opencv-python==4.13.0.90    # Computer vision
-mediapipe==0.10.31          # Face detection model
-numpy==2.0.2                # Array operations
-pillow>=10.0.0              # Image processing
-flask>=3.0.0                # Web dashboard
-```
-
-Install all:
+### 1. Installation
 
 ```bash
+# Clone the repository
+git clone https://github.com/DevilGod129/Minor_facedetection.git
+cd face_system
+
+# Create virtual environment
+python -m venv face_env
+source face_env/bin/activate  # On Windows: face_env\Scripts\activate
+
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-## Troubleshooting
+### 2. Register a Patient
 
-| Issue                                | Solution                                                         |
-| ------------------------------------ | ---------------------------------------------------------------- |
-| Camera not opening                   | Try camera index 1 or 2: `cv2.VideoCapture(1)`                   |
-| Low FPS on Raspberry Pi              | Reduce resolution or process every Nth frame                     |
-| Poor recognition accuracy            | Re-register with better lighting, ensure 100 samples             |
-| Module not found                     | Activate virtual environment first                               |
-| "Medication database not found"      | Run `python utils/add_medication.py` to create                   |
-| Web dashboard won't start            | Install Flask: `pip install flask`                               |
-| Photos not saving                    | Check `captures/` directory exists and has write permissions     |
-| High visit counts in reports         | Normal if patient in front of camera long time (60 sec cooldown) |
-| Import errors in IDE                 | Ignore - runtime adds utils/ to path dynamically                 |
-| Dashboard shows "Error loading data" | Ensure recognition ran at least once to create logs              |
+```bash
+# Register a new patient face
+python register_face.py
+# Follow prompts to capture face samples
 
-## Advanced Features
-
-### Remote Medication Management (Future)
-
-The system is designed for easy remote management:
-
-**Option 1: Web API on Raspberry Pi**
-
-- Add Flask routes for medication CRUD
-- Access from any device on network
-- No cloud dependency
-
-**Option 2: Cloud Database Sync**
-
-- Integrate Firebase/MongoDB Atlas
-- Update medications from anywhere
-- Automatic backups
-
-**Option 3: File Sync**
-
-- Use Dropbox/Google Drive sync
-- Edit `patient_medications.json` remotely
-- Auto-syncs to Pi
-
-To enable API mode (future):
-
-```python
-medication_service = MedicationService(source="api",
-                                      config={'api_url': 'http://server:5000/api'})
+# Add medication for the patient
+python utils/add_medication.py
 ```
 
-### Custom Medication Times
+### 3. Run Recognition
 
-Supports any time format:
+```bash
+# Start face recognition
+python recognize_face.py
+
+# Or use PowerShell scripts (Windows)
+.\scripts\run-recognize.ps1
+```
+
+### 4. View Dashboard (Optional)
+
+```bash
+# Start web dashboard
+python web_dashboard.py
+# Open browser to http://localhost:5000
+```
+
+## 📁 Project Structure
+
+```
+face_system/
+├── recognize_face.py          # Main recognition script
+├── register_face.py           # Patient registration
+├── detect_face.py             # Face detection test
+├── web_dashboard.py           # Web dashboard
+├── patient_medications.json   # Medication database
+│
+├── config/
+│   ├── config_loader.py       # Configuration manager
+│   └── pi_settings.json       # Hardware profiles
+│
+├── utils/
+│   ├── api_client.py          # Medication service
+│   ├── data_augmentation.py   # Data augmentation
+│   ├── face_aligner.py        # Face alignment
+│   ├── blaze_detector.py      # BlazeFace detector
+│   ├── add_medication.py      # Add medications CLI
+│   ├── list_faces.py          # List registered faces
+│   └── check_setup.py         # System verification
+│
+├── scripts/
+│   ├── run-recognize.ps1      # Run recognition
+│   ├── run-register.ps1       # Run registration
+│   ├── run-dashboard.ps1      # Run web dashboard
+│   └── run-detect.ps1         # Run face detection
+│
+├── logs/                      # Recognition logs
+├── captures/                  # Patient photos
+├── encodings/                 # Face encodings
+├── templates/                 # Web templates
+└── models/                    # ML models
+```
+
+## ⚙️ Configuration
+
+The system uses profile-based configuration in `config/pi_settings.json`:
+
+### Raspberry Pi 3B Profile
 
 ```json
 {
-  "times": ["06:00", "12:30", "18:45", "23:00"]
-}
-```
-
-### Multi-language Support
-
-Medication instructions support any language:
-
-```json
-{
-  "instructions": "भोजन के साथ लें" // Hindi
-}
-```
-
-### Batch Operations
-
-Add multiple medications at once by editing JSON directly:
-
-```json
-{
-  "John Doe": {
-    "medications": [
-      {
-        "pill_name": "Aspirin",
-        "dosage": "500mg",
-        "times": ["08:00", "20:00"]
-      },
-      { "pill_name": "Vitamin D", "dosage": "1000 IU", "times": ["09:00"] },
-      {
-        "pill_name": "Metformin",
-        "dosage": "850mg",
-        "times": ["07:00", "19:00"]
-      }
-    ]
+  "camera": {
+    "width": 640,
+    "height": 480,
+    "fps": 15
+  },
+  "matching": {
+    "confidence_threshold": 0.3,
+    "histogram_weight": 0.3,
+    "ssim_weight": 0.7
+  },
+  "performance": {
+    "frame_skip_rate": 2,
+    "max_concurrent_faces": 1
   }
 }
 ```
 
-## Data Privacy & Security
-
-- ✅ All data stored locally by default
-- ✅ No cloud uploads without explicit configuration
-- ✅ Face encodings are mathematical representations, not photos
-- ✅ Captured photos stored locally in `captures/` directory
-- ✅ Web dashboard only accessible on local network by default
-- ⚠️ For production: Change Flask secret key in `web_dashboard.py`
-- ⚠️ For internet access: Use VPN (Tailscale/WireGuard) or proper authentication
-
-## Performance Optimization
-
-### Raspberry Pi
+Change profile by editing `config_loader.py`:
 
 ```python
-# Reduce resolution
-cap.set(cv2.CAP_PROP_FRAME_WIDTH, 320)
-cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 240)
-
-# Process every Nth frame
-if frame_count % 3 == 0:  # Process every 3rd frame
-    # Recognition code here
+ACTIVE_PROFILE = "raspberry_pi_3b"  # or "desktop", "laptop"
 ```
 
-### High Traffic Environments
+## 🔧 Usage
 
-- Increase cooldown to 300+ seconds
-- Disable photo capture for recognized patients
-- Use database instead of JSON file
-- Run face detection on separate thread
-
-## Use Cases
-
-- 🏥 **Healthcare Facilities** - Patient identification and medication tracking
-- 🏠 **Elder Care Homes** - Monitor medication compliance and visit times
-- 🏢 **Hospitals** - Ward patient monitoring and medication dispensing
-- 🔬 **Clinical Trials** - Participant tracking and medication adherence
-- 🏫 **School Clinics** - Student medication management
-- 🏡 **Home Care** - Family member medication reminders
-
-## Screenshots
-
-### Face Recognition with Medication Overlay
-
-- Patient name with confidence score
-- Medication details displayed on video
-- Green bounding box for recognized patients
-
-### Web Dashboard
-
-- Real-time statistics
-- Weekly trend charts
-- Patient medication list
-- Recent activity feed
-- Photo gallery
-
-## File Size Management
-
-Logs and photos grow over time. To manage:
+### Register a Patient
 
 ```bash
-# Archive old logs (Windows)
-Compress-Archive -Path logs\medication_log_202601*.txt -DestinationPath logs\archive_jan2026.zip
-
-# Delete old captures (keep last 7 days)
-Get-ChildItem captures\*.jpg | Where-Object {$_.LastWriteTime -lt (Get-Date).AddDays(-7)} | Remove-Item
-
-# Linux/Pi
-tar -czf logs/archive_jan2026.tar.gz logs/medication_log_202601*.txt
-find captures/ -name "*.jpg" -mtime +7 -delete
+python register_face.py
 ```
 
-## API Documentation
+- Enter patient name
+- Position face clearly in frame
+- System auto-captures 100 samples
+- Optional: Enable data augmentation for better accuracy
 
-### MedicationService Methods
+### Add Medications
 
-```python
-from utils.api_client import MedicationService
-
-service = MedicationService(source="local")
-
-# Get all medications for a patient
-meds = service.get_medications("John Doe")  # Returns list
-
-# Get single medication (backward compatible)
-med = service.get_medication("John Doe")  # Returns first med
-
-# Get medication closest to current time
-current = service.get_current_medication("John Doe")
-
-# Format for display
-formatted = service.format_medication_info(med)
-all_formatted = service.format_all_medications(meds)
-
-# Reload database
-service.reload()
+```bash
+python utils/add_medication.py
 ```
 
-## Contributing
+- Enter patient name
+- Add medication details (name, dosage, times, instructions)
 
-Contributions welcome! Areas for improvement:
+### Run Recognition
 
-- [ ] Sound alerts on patient recognition
-- [ ] Email/SMS notifications
-- [ ] Barcode scanning for medication verification
-- [ ] Mobile app for remote monitoring
-- [ ] Multi-language web dashboard
-- [ ] Voice announcements (text-to-speech)
-- [ ] Integration with electronic health records (EHR)
-- [ ] Facial mask detection compatibility
+```bash
+python recognize_face.py
+```
 
-Please test on both Windows and Raspberry Pi before submitting PRs.
+- Recognizes registered patients in real-time
+- Displays medication schedule on screen
+- Logs recognition events to `logs/medication_log_YYYYMMDD.txt`
+- Saves photos to `captures/`
+- Press ESC to exit
 
-## License
+### View System Status
 
-MIT License - See LICENSE file for details.
+```bash
+python utils/check_setup.py    # Verify system configuration
+python utils/list_faces.py      # List registered patients
+```
 
-## Acknowledgments
+## 📊 Face Matching Algorithms
 
-- **MediaPipe** by Google - BlazeFace model for face detection
-- **OpenCV** community - Computer vision library
-- **Flask** - Web framework for dashboard
-- Face recognition research community
-- Healthcare IT professionals for use case insights
+The system uses a hybrid approach:
 
-## Author
+1. **Histogram Matching (30% weight)**
+   - Color-based comparison using 16x16x16 bins
+   - Correlation + Bhattacharyya distance
+   - Good for lighting variations
 
-Created by [@DevilGod129](https://github.com/DevilGod129) for healthcare face recognition and medication tracking.
+2. **SSIM - Structural Similarity (70% weight)**
+   - Grayscale structure comparison
+   - Robust to lighting changes
+   - Higher weight for accuracy
 
-## Repository
+Combined score must exceed `confidence_threshold` (default: 0.30) for recognition.
 
-[https://github.com/DevilGod129/Minor_facedetection](https://github.com/DevilGod129/Minor_facedetection)
+## 🎯 Performance Tips
 
-## Support
+### For Raspberry Pi 3B:
 
-For issues, questions, or feature requests:
+- Use `raspberry_pi_3b` profile (640x480, 15 FPS)
+- Enable frame skipping (`frame_skip_rate: 2`)
+- Disable GUI if running headless
+- Register 100 samples per patient
+- Use data augmentation during registration
 
-- Open an issue on GitHub
-- Check existing issues for solutions
-- Review troubleshooting section
+### For Desktop:
 
-## Changelog
+- Use `desktop` profile (1280x720, 30 FPS)
+- Disable frame skipping
+- Higher resolution for better accuracy
 
-### Version 2.0 (January 2026)
+## 📝 Logs
 
-- ✅ Multi-medication support
-- ✅ Visual medication overlay on video
-- ✅ Automatic photo capture
-- ✅ Web dashboard with real-time monitoring
-- ✅ Daily/weekly statistical reports
-- ✅ CSV export functionality
-- ✅ Enhanced logging with 60-second cooldown
-- ✅ Backward compatibility with single-medication format
+Recognition events are logged to `logs/medication_log_YYYYMMDD.txt`:
 
-### Version 1.0
+```
+================================================================================
+Timestamp: 2026-01-23 20:32:10
+Patient: John Doe
+Confidence: 31.76%
+Medications (2):
+  1. Aspirin - 100mg
+     Times: 08:00, 20:00
+     Instructions: Take with food
+  2. Vitamin D - 1 capsule
+     Times: 12:00
+================================================================================
+```
 
-- ✅ Basic face recognition
-- ✅ Face registration system
-- ✅ Simple logging
+## 🌐 Web Dashboard
+
+Access at `http://localhost:5000`:
+
+- View today's/weekly statistics
+- Recent recognition logs
+- Patient medication schedules
+- System status
+- Recent captured photos
+
+## 🐛 Troubleshooting
+
+### Low Recognition Confidence
+
+- Re-register patient with better lighting
+- Enable data augmentation
+- Increase sample count during registration
+- Adjust `confidence_threshold` in config
+
+### Camera Not Found
+
+```bash
+python detect_face.py  # Test camera detection
+```
+
+### Low FPS on Pi 3B
+
+- Enable frame skipping (`frame_skip_rate: 2` or higher)
+- Reduce resolution (640x480)
+- Disable performance monitoring
+- Limit to 1 concurrent face
+
+### Import Errors
+
+```bash
+pip install -r requirements.txt --upgrade
+```
+
+## 🔐 Security Notes
+
+- Change Flask `SECRET_KEY` in production
+- Secure medication database file permissions
+- Implement user authentication for web dashboard
+- Regular backups of encodings and logs
+
+## 📄 License
+
+This project is for educational purposes. Ensure compliance with privacy regulations when deploying in production environments.
+
+## 🤝 Contributing
+
+Contributions welcome! Please:
+
+1. Fork the repository
+2. Create a feature branch
+3. Test on Raspberry Pi 3B
+4. Submit pull request
+
+## 📧 Support
+
+For issues or questions:
+
+- Open GitHub issue
+- Check existing documentation
+- Review configuration settings
+
+## 🔄 Version History
+
+- **v2.0** - Optimized for Pi 3B, removed dead code, performance monitoring
+- **v1.5** - Added data augmentation, web dashboard
+- **v1.0** - Initial release with basic recognition
 
 ---
 
-**Note**: This system is designed for identification and tracking purposes. It should complement, not replace, professional medical oversight and proper medication administration protocols.
+**Note**: This system is designed for controlled environments. Accuracy may vary with lighting conditions, face angles, and camera quality. Regular re-registration recommended for best results.

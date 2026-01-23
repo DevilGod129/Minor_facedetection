@@ -1,0 +1,118 @@
+{
+    "profiles": {
+        "raspberry_pi_3b": {
+            "camera": {
+                "width": 640,
+                "height": 480,
+                "fps": 15,
+                "buffer_size": 2
+            },
+            "performance": {
+                "frame_skip_rate": 2,
+                "enable_gui": true,
+                "use_grayscale_matching": false,
+                "max_concurrent_faces": 1
+            },
+            "registration": {
+                "max_samples": 100,
+                "capture_interval": 0.2,
+                "min_face_size": 120,
+                "blur_threshold": 120,
+                "brightness_min": 60,
+                "brightness_max": 190
+            },
+            "matching": {
+                "confidence_threshold": 0.30,
+                "histogram_weight": 0.30,
+                "ssim_weight": 0.70,
+                "landmark_weight": 0.0,
+                "histogram_bins": [16, 16, 16],
+                "use_landmarks": false,
+                "use_face_alignment": true,
+                "enable_liveness": true,
+                "sample_subset_size": null
+            },
+            "logging": {
+                "recognition_cooldown": 60,
+                "save_captures": true,
+                "log_level": "INFO",
+                "performance_monitoring": true
+            }
+        },
+        "raspberry_pi_4": {
+            "camera": {
+                "width": 640,
+                "height": 480,
+                "fps": 30,
+                "buffer_size": 2
+            },
+            "performance": {
+                "frame_skip_rate": 2,
+                "enable_gui": true,
+                "use_grayscale_matching": false,
+                "max_concurrent_faces": 4
+            },
+            "registration": {
+                "max_samples": 50,
+                "capture_interval": 0.2,
+                "min_face_size": 120,
+                "blur_threshold": 120,
+                "brightness_min": 50,
+                "brightness_max": 200
+            },
+            "matching": {
+                "confidence_threshold": 0.35,
+                "histogram_weight": 0.35,
+                "ssim_weight": 0.40,
+                "landmark_weight": 0.25,
+                "histogram_bins": [16, 16, 16],
+                "use_landmarks": true,
+                "sample_subset_size": 25
+            },
+            "logging": {
+                "recognition_cooldown": 60,
+                "save_captures": true,
+                "log_level": "INFO",
+                "performance_monitoring": true
+            }
+        },
+        "desktop": {
+            "camera": {
+                "width": 900,
+                "height": 600,
+                "fps": 30,
+                "buffer_size": 3
+            },
+            "performance": {
+                "frame_skip_rate": 1,
+                "enable_gui": true,
+                "use_grayscale_matching": false,
+                "max_concurrent_faces": 8
+            },
+            "registration": {
+                "max_samples": 100,
+                "capture_interval": 0.3,
+                "min_face_size": 150,
+                "blur_threshold": 100,
+                "brightness_min": 50,
+                "brightness_max": 200
+            },
+            "matching": {
+                "confidence_threshold": 0.50,
+                "histogram_weight": 0.40,
+                "ssim_weight": 0.40,
+                "landmark_weight": 0.20,
+                "histogram_bins": [16, 16, 16],
+                "use_landmarks": true,
+                "sample_subset_size": 50
+            },
+            "logging": {
+                "recognition_cooldown": 60,
+                "save_captures": true,
+                "log_level": "DEBUG",
+                "performance_monitoring": true
+            }
+        }
+    },
+    "active_profile": "raspberry_pi_3b"
+}
