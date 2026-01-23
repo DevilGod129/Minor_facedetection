@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Medication Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .patient-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .patient-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .medication-info {
+            font-size: 13px;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        .log-entry {
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .log-time {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .log-patient {
+            font-weight: 600;
+            color: #333;
+            margin: 5px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .chart-container {
+            margin-top: 15px;
+        }
+
+        .bar {
+            height: 25px;
+            background: #667eea;
+            border-radius: 3px;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status-online {
+            background: #28a745;
+        }
+
+        .status-offline {
+            background: #dc3545;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .photo-item {
+            aspect-ratio: 1;
+            border-radius: 5px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 Face Recognition Medication Dashboard</h1>
+            <p class="subtitle">Real-time patient monitoring and medication tracking system</p>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Today's Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📊 Today's Statistics</h2>
+                    <button class="refresh-btn" onclick="loadTodayStats()">↻ Refresh</button>
+                </div>
+                <div id="today-stats">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚙️ System Status</h2>
+                    <button class="refresh-btn" onclick="loadSystemStatus()">↻ Refresh</button>
+                </div>
+                <div id="system-status">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Patient Medications -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">💊 Patient Medications</h2>
+                    <button class="refresh-btn" onclick="loadMedications()">↻ Refresh</button>
+                </div>
+                <div class="patient-list" id="medications-list">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🕐 Recent Activity</h2>
+                    <button class="refresh-btn" onclick="loadRecentLogs()">↻ Refresh</button>
+                </div>
+                <div class="patient-list" id="recent-logs">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Weekly Chart -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📈 Weekly Overview</h2>
+                    <button class="refresh-btn" onclick="loadWeeklyStats()">↻ Refresh</button>
+                </div>
+                <div id="weekly-chart">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Recent Photos -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📸 Recent Captures</h2>
+                    <button class="refresh-btn" onclick="loadRecentCaptures()">↻ Refresh</button>
+                </div>
+                <div class="photo-grid" id="recent-captures">
+                    <div class="loading">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            loadTodayStats();
+            loadRecentLogs();
+            loadSystemStatus();
+        }, 30000);
+
+        // Initial load
+        window.onload = () => {
+            loadTodayStats();
+            loadSystemStatus();
+            loadMedications();
+            loadRecentLogs();
+            loadWeeklyStats();
+            loadRecentCaptures();
+        };
+
+        async function loadTodayStats() {
+            try {
+                const response = await fetch('/api/stats/today');
+                const data = await response.json();
+
+                let html = `
+                    <div class="stat-value">${data.total_recognitions}</div>
+                    <div class="stat-label">Total Recognitions</div>
+                    <div class="stat-value">${data.unique_patients}</div>
+                    <div class="stat-label">Unique Patients</div>
+                `;
+
+                document.getElementById('today-stats').innerHTML = html;
+            } catch (error) {
+                document.getElementById('today-stats').innerHTML = '<div class="loading">Error loading data</div>';
+            }
+        }
+
+        async function loadSystemStatus() {
+            try {
+                const response = await fetch('/api/system/status');
+                const data = await response.json();
+
+                let html = `
+                    <div style="margin: 10px 0;">
+                        <span class="status-indicator ${data.medication_db_exists ? 'status-online' : 'status-offline'}"></span>
+                        <strong>Medication Database:</strong> ${data.medication_db_exists ? 'Online' : 'Offline'}
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <span class="status-indicator ${data.face_encodings_exist ? 'status-online' : 'status-offline'}"></span>
+                        <strong>Face Encodings:</strong> ${data.registered_faces} registered
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <span class="status-indicator ${data.logs_dir_exists ? 'status-online' : 'status-offline'}"></span>
+                        <strong>Logging System:</strong> ${data.logs_dir_exists ? 'Active' : 'Inactive'}
+                    </div>
+                    <div style="margin: 10px 0;">
+                        <span class="status-indicator ${data.captures_dir_exists ? 'status-online' : 'status-offline'}"></span>
+                        <strong>Photo Capture:</strong> ${data.captures_dir_exists ? 'Active' : 'Inactive'}
+                    </div>
+                    <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #eee; font-size: 12px; color: #666;">
+                        Last updated: ${data.timestamp}
+                    </div>
+                `;
+
+                document.getElementById('system-status').innerHTML = html;
+            } catch (error) {
+                document.getElementById('system-status').innerHTML = '<div class="loading">Error loading status</div>';
+            }
+        }
+
+        async function loadMedications() {
+            try {
+                const response = await fetch('/api/medications');
+                const data = await response.json();
+
+                let html = '';
+                const patients = data.patients || {};
+
+                if (Object.keys(patients).length === 0) {
+                    html = '<div class="loading">No medications registered</div>';
+                } else {
+                    for (const [name, patientData] of Object.entries(patients)) {
+                        const meds = patientData.medications || [];
+                        html += `<div class="patient-item">
+                            <div class="patient-name">👤 ${name}</div>`;
+
+                        meds.forEach((med, i) => {
+                            html += `<div class="medication-info">
+                                ${i + 1}. ${med.pill_name} - ${med.dosage}
+                                <span class="badge badge-warning">${med.times.join(', ')}</span>
+                            </div>`;
+                        });
+
+                        html += `</div>`;
+                    }
+                }
+
+                document.getElementById('medications-list').innerHTML = html;
+            } catch (error) {
+                document.getElementById('medications-list').innerHTML = '<div class="loading">Error loading medications</div>';
+            }
+        }
+
+        async function loadRecentLogs() {
+            try {
+                const response = await fetch('/api/logs/recent');
+                const data = await response.json();
+
+                let html = '';
+
+                if (!data.entries || data.entries.length === 0) {
+                    html = '<div class="loading">No recent activity</div>';
+                } else {
+                    data.entries.forEach(entry => {
+                        const confidence = Math.round(entry.confidence * 100);
+                        html += `<div class="log-entry">
+                            <div class="log-time">🕐 ${entry.timestamp}</div>
+                            <div class="log-patient">
+                                ${entry.patient}
+                                <span class="badge badge-success">${confidence}%</span>
+                            </div>
+                        </div>`;
+                    });
+                }
+
+                document.getElementById('recent-logs').innerHTML = html;
+            } catch (error) {
+                document.getElementById('recent-logs').innerHTML = '<div class="loading">Error loading logs</div>';
+            }
+        }
+
+        async function loadWeeklyStats() {
+            try {
+                const response = await fetch('/api/stats/weekly');
+                const data = await response.json();
+
+                let html = '';
+
+                if (data.daily_breakdown) {
+                    const max = Math.max(...data.daily_breakdown.map(d => d.recognitions));
+
+                    data.daily_breakdown.forEach(day => {
+                        const width = max > 0 ? (day.recognitions / max * 100) : 0;
+                        html += `<div style="margin: 8px 0;">
+                            <div style="font-size: 12px; color: #666; margin-bottom: 3px;">${day.date}</div>
+                            <div class="bar" style="width: ${width}%;">${day.recognitions}</div>
+                        </div>`;
+                    });
+                }
+
+                document.getElementById('weekly-chart').innerHTML = html || '<div class="loading">No data available</div>';
+            } catch (error) {
+                document.getElementById('weekly-chart').innerHTML = '<div class="loading">Error loading data</div>';
+            }
+        }
+
+        async function loadRecentCaptures() {
+            try {
+                const response = await fetch('/api/captures/recent');
+                const data = await response.json();
+
+                let html = '';
+
+                if (!data.captures || data.captures.length === 0) {
+                    html = '<div class="loading">No captures yet</div>';
+                } else {
+                    data.captures.forEach(capture => {
+                        html += `<div class="photo-item" title="${capture.timestamp}">
+                            <img src="/captures/${capture.filename}" alt="Capture">
+                        </div>`;
+                    });
+                }
+
+                document.getElementById('recent-captures').innerHTML = html;
+            } catch (error) {
+                document.getElementById('recent-captures').innerHTML = '<div class="loading">Error loading captures</div>';
+            }
+        }
+    </script>
+</body>
+
+</html>

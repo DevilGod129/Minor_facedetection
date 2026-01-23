@@ -4,6 +4,12 @@ import numpy as np
 import os
 import sys
 import traceback
+from datetime import datetime
+from pathlib import Path
+
+# Import medication service
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'utils'))
+from api_client import MedicationService
 
 try:
     # Load known faces
@@ -36,6 +42,46 @@ try:
         sys.exit(1)
     
     print(f"Loaded {len(known_names)} registered face(s): {', '.join(known_names)}")
+    
+    # Initialize medication service
+    medication_service = MedicationService(source="local")
+    print("Medication service initialized.")
+    
+    # Track last logged time for each patient (cooldown mechanism)
+    last_logged = {}  # {patient_name: datetime}
+    COOLDOWN_SECONDS = 60  
+    
+    # Setup medication log
+    log_dir = Path("logs")
+    log_dir.mkdir(exist_ok=True)
+    today = datetime.now().strftime("%Y%m%d")
+    medication_log_file = log_dir / f"medication_log_{today}.txt"
+    
+    # Setup captures directory for patient photos
+    captures_dir = Path("captures")
+    captures_dir.mkdir(exist_ok=True)
+    
+    def log_medication_event(patient_name, confidence, medications):
+        """Log medication recognition event."""
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with open(medication_log_file, 'a', encoding='utf-8') as log:
+            log.write(f"\n{'='*80}\n")
+            log.write(f"Timestamp: {timestamp}\n")
+            log.write(f"Patient: {patient_name}\n")
+            log.write(f"Confidence: {confidence:.2%}\n")
+            if medications:
+                log.write(f"Medications ({len(medications)}):")
+                for i, med in enumerate(medications, 1):
+                    log.write(f"\n  {i}. {med['pill_name']} - {med['dosage']}")
+                    log.write(f"\n     Times: {', '.join(med['times'])}")
+                    if 'instructions' in med and med['instructions']:
+                        log.write(f"\n     Instructions: {med['instructions']}")
+                log.write("\n")
+            else:
+                log.write("Medications: Not found in database\n")
+            log.write(f"{'='*80}\n")
+    
+    print(f"Medication logs will be saved to: {medication_log_file}")
     
     # Initialize camera
     cap = cv2.VideoCapture(0)
@@ -130,14 +176,69 @@ try:
                     color = (0, 0, 255)  # Red
                 else:
                     color = (0, 255, 0)  # Green
+                    
+                    # Check cooldown period before logging
+                    current_time = datetime.now()
+                    should_log = True
+                    
+                    if best_match in last_logged:
+                        time_since_last_log = (current_time - last_logged[best_match]).total_seconds()
+                        should_log = time_since_last_log >= COOLDOWN_SECONDS
+                    
+                    # Get all medications for the patient
+                    medications = medication_service.get_medications(best_match)
+                    
+                    # Log the event and capture photo (if cooldown passed)
+                    if should_log:
+                        log_medication_event(best_match, best_similarity, medications)
+                        last_logged[best_match] = current_time
+                        
+                        # Capture photo
+                        timestamp_str = current_time.strftime("%Y%m%d_%H%M%S")
+                        photo_filename = captures_dir / f"{best_match.replace(' ', '_')}_{timestamp_str}.jpg"
+                        cv2.imwrite(str(photo_filename), frame)
+                        
+                        # Print to console
+                        print(f"\n✅ Patient recognized: {best_match} (Confidence: {best_similarity:.2%})")
+                        print(f"   📸 Photo saved: {photo_filename.name}")
+                        if medications:
+                            for i, med in enumerate(medications, 1):
+                                print(f"   💊 Medication {i}: {med['pill_name']} - {med['dosage']}")
+                                print(f"      ⏰ Times: {', '.join(med['times'])}")
+                                if 'instructions' in med and med['instructions']:
+                                    print(f"      📋 Instructions: {med['instructions']}")
+                        else:
+                            print(f"   ⚠️  No medication found for {best_match}")
                 
                 # Draw rectangle
                 cv2.rectangle(frame, (x, y), (x+w, y+h), color, 2)
                 
-                # Display name and confidence
+                # Display name and confidence on video
                 label = f"{best_match} ({best_similarity:.2f})"
                 cv2.putText(frame, label, (x, y-10),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
+                
+                # Display medication info on video overlay (if recognized)
+                if best_similarity >= threshold:
+                    medications = medication_service.get_medications(best_match)
+                    if medications:
+                        # Draw semi-transparent background for medication info
+                        overlay_y = y + h + 10
+                        line_height = 25
+                        
+                        for i, med in enumerate(medications[:3]):  # Show max 3 medications
+                            # Medication name and dosage
+                            med_text = f"{med['pill_name']} - {med['dosage']}"
+                            cv2.putText(frame, med_text, (x, overlay_y + i * line_height),
+                                       cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+                        
+                        # Show times on next line
+                        if medications:
+                            current_med = medication_service.get_current_medication(best_match)
+                            if current_med:
+                                times_text = f"Times: {', '.join(current_med['times'])}"
+                                cv2.putText(frame, times_text, (x, overlay_y + len(medications[:3]) * line_height),
+                                           cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
         
         # Show frame
         cv2.imshow("Face Recognition - Press ESC to exit", frame)
